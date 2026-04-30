@@ -1,0 +1,249 @@
+﻿```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalaryAI - Predictor</title>
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:30px;
+}
+
+.container{
+  width:100%;
+  max-width:700px;
+  background:white;
+  border-radius:18px;
+  padding:35px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.25);
+}
+
+h1{
+  text-align:center;
+  color:#0f172a;
+  margin-bottom:8px;
+}
+
+.sub{
+  text-align:center;
+  color:#64748b;
+  margin-bottom:28px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
+.group{
+  display:flex;
+  flex-direction:column;
+}
+
+label{
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:8px;
+  color:#334155;
+}
+
+input,select{
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:15px;
+}
+
+.full{
+  grid-column:1 / -1;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#2563eb;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#1d4ed8;
+}
+
+.result{
+  margin-top:28px;
+  padding:22px;
+  border-radius:14px;
+  background:#f8fafc;
+  display:none;
+}
+
+.badge{
+  display:inline-block;
+  padding:8px 16px;
+  border-radius:999px;
+  color:white;
+  font-weight:bold;
+  margin-top:10px;
+}
+
+.low{background:#16a34a;}
+.medium{background:#f59e0b;}
+.high{background:#dc2626;}
+
+.prob{
+  margin-top:18px;
+}
+
+.row{
+  margin-bottom:12px;
+}
+
+.bar{
+  width:100%;
+  height:12px;
+  background:#e2e8f0;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+  background:#2563eb;
+}
+
+.footer{
+  margin-top:18px;
+  text-align:center;
+  color:#94a3b8;
+  font-size:13px;
+}
+
+@media(max-width:700px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>SalaryAI</h1>
+  <p class="sub">Employee Salary Class Prediction System</p>
+
+  <div class="grid">
+
+    <div class="group">
+      <label>Experience (Years)</label>
+      <input type="number" id="experience" placeholder="Enter experience">
+    </div>
+
+    <div class="group">
+      <label>Age</label>
+      <input type="number" id="age" placeholder="Enter age">
+    </div>
+
+    <div class="group full">
+      <label>Gender</label>
+      <select id="gender">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </div>
+
+    <div class="full">
+      <button onclick="predictSalary()">Predict Salary Class</button>
+    </div>
+
+  </div>
+
+  <div class="result" id="resultBox">
+    <h2>Prediction Result</h2>
+    <div id="predictionText"></div>
+
+    <div class="prob" id="probabilities"></div>
+  </div>
+
+  <div class="footer">
+    Powered by Flask + Machine Learning
+  </div>
+</div>
+
+<script>
+async function predictSalary(){
+
+  const experience = document.getElementById("experience").value;
+  const age = document.getElementById("age").value;
+  const gender = document.getElementById("gender").value;
+
+  if(!experience || !age){
+    alert("Please fill all fields");
+    return;
+  }
+
+  const response = await fetch("/predict",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      experience:experience,
+      age:age,
+      gender:gender
+    })
+  });
+
+  const data = await response.json();
+
+  const resultBox = document.getElementById("resultBox");
+  const predictionText = document.getElementById("predictionText");
+  const probs = document.getElementById("probabilities");
+
+  let cls = data.prediction.toLowerCase();
+
+  predictionText.innerHTML = `
+    <p>Predicted Salary Class:</p>
+    <span class="badge ${cls}">${data.prediction}</span>
+  `;
+
+  probs.innerHTML = "";
+
+  for(let key in data.probabilities){
+    probs.innerHTML += `
+      <div class="row">
+        <strong>${key}</strong> - ${data.probabilities[key]}%
+        <div class="bar">
+          <div class="fill" style="width:${data.probabilities[key]}%"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  resultBox.style.display="block";
+}
+</script>
+
+</body>
+</html>
+```
